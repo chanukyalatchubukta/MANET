@@ -1,48 +1,22 @@
-# Gradle files
-.gradle/
-build/
-
-# Local configuration file (sdk path, etc)
-local.properties
-
-# Log/OS Files
-*.log
-
-# Android Studio generated files and folders
-captures/
-.externalNativeBuild/
-.cxx/
-*.aab
-*.apk
-output-metadata.json
-
-# IntelliJ
-*.iml
-.idea/
-misc.xml
-deploymentTargetDropDown.xml
-render.experimental.xml
-
-# Keystore files
-*.jks
-*.keystore
-
-# Google Services (e.g. APIs or Firebase)
-google-services.json
-
-# Android Profiling
-*.hprof
-
-# Python/Flask local state
+# Python and Flask local output
 __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
-.env
-.env.*
+build/
 data/
 models/
 static/results/
 *.db
 *.sqlite*
+
+# Local settings, credentials, and logs
+.env
+.env.*
+local.properties
 *.key
+*.jks
+*.keystore
+google-services.json
+*.log
+.idea/
