@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Trust &amp; Security{% endblock %}
+{% block content %}
+<h1>Trust-based security</h1>
+<p class="muted">Each node is rated with a Beta reputation model: neighbours act as watchdogs and
+record whether packets handed to the node were forwarded (α) or silently dropped (β, weighted ×3).
+Trust = α / (α + β). Nodes below <b>0.4</b> are isolated from routing; nodes between 0.4 and 0.6 are
+penalised. Messages are also protected end-to-end with <b>AES-256-GCM</b>, which detects tampering with
+the payload or header. Live network time: <b>{{ time }} s</b>.</p>
+
+<div class="kpis">
+  <div class="kpi"><span>Attackers detected</span><b>{{ report.true_positive }} / {{ report.true_positive + report.false_negative }}</b></div>
+  <div class="kpi"><span>Detection rate</span><b>{{ '%.1f' % report.detection_rate }} %</b></div>
+  <div class="kpi"><span>False positives</span><b>{{ report.false_positive }}</b></div>
+  <div class="kpi"><span>False positive rate</span><b>{{ '%.1f' % report.false_positive_rate }} %</b></div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Node</th><th>Type</th><th>State</th><th>Trust score</th><th>Status</th>
+      <th>Forwarded</th><th>Dropped</th><th>Ground truth</th></tr></thead>
+    <tbody>
+    {% for n in nodes %}
+      <tr>
+        <td>{{ n.id }}</td><td>{{ n.kind }}</td>
+        <td>{{ 'online' if n.alive else 'failed' }}</td>
+        <td><div class="bar"><i style="width: {{ (n.trust * 100)|round(1) }}%" class="{{ n.status }}"></i></div>
+            {{ '%.3f' % n.trust }}</td>
+        <td><span class="badge {{ n.status }}">{{ n.status }}</span></td>
+        <td>{{ n.forwarded }}</td><td>{{ n.dropped }}</td>
+        <td>{% if n.behavior != 'honest' %}<span class="badge malicious">{{ n.behavior }}</span>{% else %}honest{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">Tip: run the live network for a while (Live Network → Run) so the watchdogs collect evidence.
+  The "ground truth" column is shown for evaluation only; the network itself never sees it.</p>
+</div>
+{% endblock %}

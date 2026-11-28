@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Performance Evaluation{% endblock %}
+{% block content %}
+<h1>Performance evaluation</h1>
+<p class="muted">Runs the same disaster scenario (identical topology, disasters and traffic) on a
+<b>conventional WMN</b> (AODV-like hop-count routing, reactive rediscovery, FIFO queues, no trust) and on the
+<b>proposed intelligent WMN</b>, then compares packet delivery ratio, delay, throughput, routing overhead,
+recovery time, energy and reliability.</p>
+
+<form method="post" class="card grid4" id="eval-form">
+  <label>Nodes <input type="number" name="n_nodes" min="15" max="80" value="{{ params.n_nodes }}"></label>
+  <label>Malicious nodes (%) <input type="number" name="malicious_ratio" min="0" max="50" value="{{ (params.malicious_ratio * 100)|round|int }}"></label>
+  <label>Mobile responders (%) <input type="number" name="mobile_ratio" min="0" max="100" value="{{ (params.mobile_ratio * 100)|round|int }}"></label>
+  <label>Duration (s) <input type="number" name="steps" min="30" max="400" value="{{ params.steps }}"></label>
+  <label>Traffic (msgs/s) <input type="number" name="traffic_rate" min="1" max="40" value="{{ params.traffic_rate }}"></label>
+  <label>Disaster events <input type="number" name="disasters" min="0" max="4" value="{{ params.disasters }}"></label>
+  <label>Disaster intensity <input type="number" name="intensity" step="0.05" min="0.1" max="1" value="{{ params.intensity }}"></label>
+  <label>Random seed <input type="number" name="seed" value="{{ params.seed }}"></label>
+  <label class="check full"><input type="checkbox" name="sweep" value="1"> Also sweep malicious-node ratio 0–40 % (slower)</label>
+  <button class="btn primary full" type="submit" id="run-btn">Run experiment</button>
+</form>
+
+{% if result %}
+<div class="card">
+  <div class="row-between">
+    <h3>Results (experiment #{{ exp_id }})</h3>
+    <a class="btn" href="{{ url_for('experiment_csv', exp_id=exp_id) }}">Download CSV</a>
+  </div>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Metric</th><th>Conventional WMN</th><th>Proposed WMN</th><th>Change</th></tr></thead>
+    <tbody>
+    {% for row in result.table %}
+      <tr>
+        <td>{{ row.label }}{% if row.unit %} ({{ row.unit }}){% endif %}</td>
+        <td>{{ '%.2f' % row.baseline }}</td>
+        <td><b>{{ '%.2f' % row.proposed }}</b></td>
+        <td class="{{ 'ok' if row.better else 'bad' }}">{{ '%+.1f' % row.change }} %</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% set p = result.results.proposed %}
+  {% set b = result.results.baseline %}
+  <p class="muted small">
+    Messages generated: {{ b.generated }} (conventional) / {{ p.generated }} (proposed) ·
+    Route breaks: {{ b.route_breaks }} / {{ p.route_breaks }} ·
+    Proactive reroutes: {{ p.proactive_reroutes }} · Packets salvaged by self-healing: {{ p.salvaged }} ·
+    Priority classification accuracy: {{ '%.1f' % p.classification_accuracy if p.classification_accuracy is not none else '–' }} % ·
+    Attackers detected: {{ p.trust_detection.true_positive }} / {{ p.trust_detection.true_positive + p.trust_detection.false_negative }}
+    (false positives: {{ p.trust_detection.false_positive }})
+  </p>
+  <div class="grid2 drops">
+    {% for mode, label in [('baseline', 'Conventional WMN'), ('proposed', 'Proposed WMN')] %}
+    <div>
+      <h4>Packet loss causes - {{ label }}</h4>
+      <ul class="plain">
+        {% for reason, n in result.results[mode].drops.items()|sort(attribute='1', reverse=True) %}
+          <li><span>{{ reason }}</span><b>{{ n }}</b></li>
+        {% else %}<li class="muted">No losses</li>{% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="charts">
+  {% for title, img in charts.items() %}
+    <figure class="card"><img src="data:image/png;base64,{{ img }}" alt="{{ title }}"><figcaption>{{ title }}</figcaption></figure>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if experiments %}
+<div class="card">
+  <h3>Previous experiments</h3>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>#</th><th>When</th><th>By</th><th>Parameters</th><th></th></tr></thead>
+    <tbody>
+    {% for e in experiments %}
+      <tr><td>{{ e.id }}</td><td>{{ e.created_at }}</td><td>{{ e.username }}</td>
+        <td class="small">{{ e.params }}</td>
+        <td><a href="{{ url_for('experiment_csv', exp_id=e.id) }}">CSV</a></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("eval-form").addEventListener("submit", function () {
+    const b = document.getElementById("run-btn");
+    b.textContent = "Running simulations…";
+    b.disabled = true;
+  });
+</script>
+{% endblock %}

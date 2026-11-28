@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Live Network{% endblock %}
+{% block main_class %}container wide{% endblock %}
+{% block content %}
+<div class="kpis" id="kpis">
+  <div class="kpi"><span>Sim time</span><b id="k-time">0 s</b></div>
+  <div class="kpi"><span>Nodes alive</span><b id="k-alive">–</b></div>
+  <div class="kpi"><span>Packet delivery</span><b id="k-pdr">–</b></div>
+  <div class="kpi"><span>Critical delivery</span><b id="k-cpdr">–</b></div>
+  <div class="kpi"><span>Avg delay</span><b id="k-delay">–</b></div>
+  <div class="kpi"><span>Critical delay</span><b id="k-cdelay">–</b></div>
+  <div class="kpi"><span>Avg recovery</span><b id="k-rec">–</b></div>
+  <div class="kpi"><span>Proactive reroutes</span><b id="k-pro">–</b></div>
+  <div class="kpi"><span>Queue</span><b id="k-queue">–</b></div>
+</div>
+
+<div class="dash">
+  <section class="card map-card">
+    <div class="toolbar">
+      <button class="btn" id="btn-step">Step +1 s</button>
+      <button class="btn" id="btn-step10">+10 s</button>
+      <button class="btn primary" id="btn-play">▶ Run</button>
+      <label class="check"><input type="checkbox" id="auto-traffic" checked> Auto traffic</label>
+      <span class="sep"></span>
+      <label>Click action
+        <select id="click-mode">
+          <option value="inspect">Inspect node</option>
+          <option value="route">Pick source → destination</option>
+          <option value="toggle">Fail / restore node</option>
+          <option value="attack">Toggle attacker (black/gray hole)</option>
+          <option value="disaster">Trigger disaster here</option>
+        </select>
+      </label>
+    </div>
+    <svg id="topology" viewBox="0 0 1000 1000" role="img" aria-label="Mesh network topology"></svg>
+    <div class="legend">
+      <span><i class="lg gw"></i>Gateway</span>
+      <span><i class="lg relay"></i>Relay</span>
+      <span><i class="lg resp"></i>Responder (mobile)</span>
+      <span><i class="lg risk"></i>Predicted failure risk</span>
+      <span><i class="lg susp"></i>Suspicious</span>
+      <span><i class="lg mal"></i>Isolated (untrusted)</span>
+      <span><i class="lg dead"></i>Failed</span>
+      <span><i class="lg route"></i>Primary route</span>
+      <span><i class="lg backup"></i>Backup route</span>
+    </div>
+    <div id="inspect" class="inspect muted">Click a node to inspect it.</div>
+  </section>
+
+  <section class="side">
+    <div class="card">
+      <h3>Send emergency message</h3>
+      <form id="send-form" class="grid2">
+        <label>Source node <select id="src"></select></label>
+        <label>Destination <select id="dst"></select></label>
+        <label class="full">Message
+          <textarea id="text" rows="2" maxlength="500" placeholder="e.g. SOS: two people trapped under collapsed wall">SOS: two people trapped under collapsed wall near school</textarea>
+        </label>
+        <label>Priority
+          <select id="priority">
+            <option value="auto">Auto-detect</option>
+            {% for k, v in priorities.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </label>
+        <div class="detected">Detected: <span id="detected" class="prio">–</span></div>
+        <button class="btn primary full" type="submit">Encrypt &amp; send</button>
+      </form>
+      <div class="quick">
+        {% for level, msgs in templates.items() %}
+          <button type="button" class="chip p{{ level }}" data-text="{{ msgs[0] }}">{{ priorities[level] }}</button>
+        {% endfor %}
+      </div>
+      <div id="result" class="result hidden"></div>
+    </div>
+
+    <div class="card">
+      <h3>Packet delivery ratio over time</h3>
+      <svg id="spark" viewBox="0 0 400 110" class="spark"></svg>
+    </div>
+
+    <div class="card">
+      <h3>Network events</h3>
+      <ul id="events" class="events"></ul>
+    </div>
+
+    <details class="card">
+      <summary><h3>Reset network</h3></summary>
+      <form id="reset-form" class="grid2">
+        <label>Nodes <input type="number" name="n_nodes" min="10" max="80" value="{{ params.n_nodes }}"></label>
+        <label>Gateways <input type="number" name="n_gateways" min="1" max="4" value="{{ params.n_gateways }}"></label>
+        <label>Malicious ratio <input type="number" name="malicious_ratio" step="0.01" min="0" max="0.5" value="{{ params.malicious_ratio }}"></label>
+        <label>Mobile ratio <input type="number" name="mobile_ratio" step="0.05" min="0" max="1" value="{{ params.mobile_ratio }}"></label>
+        <label>Traffic (msgs/s) <input type="number" name="traffic_rate" min="0" max="40" value="{{ params.traffic_rate }}"></label>
+        <label>Random seed <input type="number" name="seed" value="{{ params.seed }}"></label>
+        <button class="btn full" type="submit">Reset</button>
+      </form>
+    </details>
+  </section>
+</div>
+
+<section class="card">
+  <h3>Recent messages</h3>
+  <div class="table-wrap">
+    <table class="table" id="recent">
+      <thead><tr><th>#</th><th>t</th><th>Route</th><th>Priority</th><th>Message</th><th>Status</th><th>Delay</th><th>Hops</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

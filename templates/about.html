@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block content %}
+<h1>Optimization of Wireless Mesh Networks for Disaster Response Communication</h1>
+
+<div class="card">
+  <h3>Problem</h3>
+  <p>Earthquakes, floods and hurricanes destroy cellular towers and Internet infrastructure. MANET/WMN-based
+  emergency networks keep people connected without infrastructure, but conventional approaches only offer basic
+  packet forwarding: static routing, slow recovery from node failures, no protection against misbehaving nodes
+  and no preference for life-critical messages.</p>
+  <p class="muted small">Base paper: O. Pinarer and O. Komili, "Humanity Lifeline: A Resilient Communication and Sensor
+  Network Framework for Disaster Response," <i>IEEE Access</i>, vol. 13, pp. 95922-95933, 2025.</p>
+</div>
+
+<div class="card">
+  <h3>System architecture</h3>
+  <div class="arch">
+    <div class="layer"><b>Presentation</b><span>Flask web app: live topology, messaging, trust, prediction, evaluation</span></div>
+    <div class="layer"><b>Intelligence</b><span>ML failure predictor · Beta-reputation trust · keyword priority classifier</span></div>
+    <div class="layer"><b>Communication</b><span>Adaptive multi-metric routing · self-healing (backup paths, proactive reroute, salvaging) · priority queueing &amp; congestion control · AES-256-GCM</span></div>
+    <div class="layer"><b>Network</b><span>Wireless mesh of gateways, static relays and mobile responder devices; hazard, energy, mobility and failure model</span></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h3>Modules</h3>
+    <ol class="modules">
+      <li><b>Adaptive routing</b>: Dijkstra over a cost combining latency, packet loss, congestion, residual energy, trust and predicted failure risk; weights adapt to message priority.</li>
+      <li><b>Proactive failure prediction</b>: Logistic Regression / Random Forest / Gradient Boosting are trained on simulated disaster traces; the best model estimates each node's failure probability for the next 5 s.</li>
+      <li><b>Self-healing</b>: node-disjoint backup paths, immediate switch-over, proactive rerouting away from at-risk nodes, hop-level packet salvaging and store-and-forward custody.</li>
+      <li><b>Trust-based security</b>: watchdog observations feed a Beta reputation; black-hole and gray-hole nodes are isolated.</li>
+      <li><b>Emergency prioritisation</b>: messages are classified automatically and scheduled by priority; under congestion, low-priority traffic is dropped first.</li>
+      <li><b>Encryption</b>: AES-256-GCM with the header as associated data (confidentiality + integrity).</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h3>Message priorities</h3>
+    <table class="table">
+      {% for k, name in priority_names.items() %}
+        <tr><td><span class="prio p{{ k }}">{{ name }}</span></td><td>{{ priority_desc[k] }}</td></tr>
+      {% endfor %}
+    </table>
+    <h3>Evaluation metrics</h3>
+    <ul class="plain">
+      {% for key, label, unit, higher in metric_info %}
+        <li><span>{{ label }}{% if unit %} ({{ unit }}){% endif %}</span><b>{{ 'higher' if higher else 'lower' }} is better</b></li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

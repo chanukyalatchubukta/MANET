@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block main_class %}auth{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>Disaster Mesh</h1>
+  <p class="muted">Optimization of Wireless Mesh Networks for Disaster Response Communication</p>
+  <form method="post">
+    <label>Username <input name="username" required autofocus></label>
+    <label>Password <input name="password" type="password" required></label>
+    <button class="btn primary" type="submit">Log in</button>
+  </form>
+  <p class="muted small">New responder? <a href="{{ url_for('register') }}">Create an account</a></p>
+  <p class="muted small">Demo account: <code>admin</code> / <code>admin123</code></p>
+</div>
+{% endblock %}

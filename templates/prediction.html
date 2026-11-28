@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Failure Prediction{% endblock %}
+{% block content %}
+<h1>AI/ML proactive failure prediction</h1>
+<p class="muted">A classifier estimates the probability that each mesh node fails within the next 5 seconds
+from observable features ({{ features|join(', ') }}). Routes that pass through nodes whose risk exceeds
+<b>{{ '%.2f' % threshold }}</b> are proactively switched <i>before</i> the failure happens, and risk is part of the
+adaptive routing cost.</p>
+
+{% if metrics %}
+<div class="card">
+  <h3>Model comparison (held-out simulation runs)</h3>
+  <p class="muted small">{{ metrics.samples }} training samples · failure rate {{ '%.2f' % (metrics.positive_rate * 100) }} % ·
+    selected model: <b>{{ metrics.best }}</b> (active: {{ model_name }})</p>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>ROC-AUC</th><th>Threshold</th></tr></thead>
+    <tbody>
+    {% for name, m in metrics.models.items() %}
+      <tr class="{{ 'best' if name == metrics.best }}">
+        <td>{{ name }}{% if name == metrics.best %} ★{% endif %}</td>
+        <td>{{ '%.3f' % m.accuracy }}</td><td>{{ '%.3f' % m.precision }}</td><td>{{ '%.3f' % m.recall }}</td>
+        <td>{{ '%.3f' % m.f1 }}</td><td>{{ '%.3f' % m.roc_auc }}</td><td>{{ '%.2f' % m.threshold }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="charts three">
+    <img src="{{ url_for('static', filename='results/confusion_matrix.png') }}" alt="Confusion matrix">
+    <img src="{{ url_for('static', filename='results/roc_curve.png') }}" alt="ROC curve">
+    <img src="{{ url_for('static', filename='results/feature_importance.png') }}" alt="Feature importance">
+  </div>
+  <p class="muted small">Retrain with <code>python -m ml.train_model</code>.</p>
+</div>
+{% else %}
+<div class="flash error">No model metrics found. Train the model with <code>python -m ml.train_model</code>.</div>
+{% endif %}
+
+<div class="card">
+  <h3>Live node risk (current network)</h3>
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>Node</th><th>Type</th><th>Failure risk</th><th>Battery %</th><th>Drain/s</th>
+      <th>Link quality</th><th>Neighbours</th><th>Load</th><th>Loss</th><th>Hazard</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr class="{{ 'warn' if r.risk > threshold }}">
+        <td>{{ r.id }}</td><td>{{ r.kind }}</td>
+        <td><div class="bar"><i style="width: {{ (r.risk * 100)|round(1) }}%" class="{{ 'malicious' if r.risk > threshold else 'suspicious' if r.risk > 0.3 else 'trusted' }}"></i></div>
+          {{ '%.1f' % (r.risk * 100) }} %</td>
+        <td>{{ '%.1f' % r.energy }}</td><td>{{ '%.2f' % r.energy_drop }}</td>
+        <td>{{ '%.2f' % r.link_quality }}</td><td>{{ r.degree }}</td>
+        <td>{{ '%.2f' % r.load }}</td><td>{{ '%.2f' % r.packet_loss }}</td><td>{{ '%.2f' % r.hazard }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="10" class="muted">No prediction model loaded.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Disaster Mesh{% endblock %} · Intelligent WMN</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% if current_user %}
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><circle cx="12" cy="12" r="2.5"/><path d="M5 12L12 12M12 12L19 5M12 12L19 19M19 5L19 19" stroke-width="1.5" fill="none"/></svg>
+    <span>Disaster Mesh<small>Intelligent WMN for Emergency Response</small></span>
+  </div>
+  <nav>
+    {% set ep = request.endpoint %}
+    <a href="{{ url_for('dashboard') }}" class="{{ 'active' if ep == 'dashboard' }}">Live Network</a>
+    <a href="{{ url_for('trust_page') }}" class="{{ 'active' if ep == 'trust_page' }}">Trust &amp; Security</a>
+    <a href="{{ url_for('prediction_page') }}" class="{{ 'active' if ep == 'prediction_page' }}">Failure Prediction</a>
+    <a href="{{ url_for('evaluation_page') }}" class="{{ 'active' if ep == 'evaluation_page' }}">Performance Evaluation</a>
+    <a href="{{ url_for('history_page') }}" class="{{ 'active' if ep == 'history_page' }}">History</a>
+    <a href="{{ url_for('about_page') }}" class="{{ 'active' if ep == 'about_page' }}">About</a>
+  </nav>
+  <div class="user">{{ current_user }} <span class="pill">{{ role }}</span> <a href="{{ url_for('logout') }}">Logout</a></div>
+</header>
+{% endif %}
+<main class="{% block main_class %}container{% endblock %}">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

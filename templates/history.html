@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1>Message history</h1>
+<p class="muted">Messages sent by operators from the Live Network page. Only the AES-256-GCM
+ciphertext travels over the mesh.</p>
+<div class="card">
+  <div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>When</th><th>User</th><th>Route</th><th>Priority</th><th>Message</th><th>Ciphertext</th><th>Status</th><th>Delay</th><th>Path</th></tr></thead>
+    <tbody>
+    {% for m in messages %}
+      <tr>
+        <td class="small">{{ m.created_at }}</td><td>{{ m.username }}</td>
+        <td>{{ m.src }} → {{ m.dst }}</td>
+        <td><span class="prio p{{ ['CRITICAL','HIGH','NORMAL','LOW'].index(m.priority) }}">{{ m.priority }}</span></td>
+        <td class="msg">{{ m.text }}</td>
+        <td><code class="cipher small">{{ m.cipher[:40] }}…</code></td>
+        <td>{% if m.delivered %}<span class="ok">delivered</span>{% else %}<span class="bad">{{ m.reason }}</span>{% endif %}</td>
+        <td>{{ '%.0f ms' % m.delay_ms if m.delay_ms is not none else '–' }}</td>
+        <td class="small">{{ m.path }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="muted">No messages sent yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}
